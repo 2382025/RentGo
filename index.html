@@ -811,8 +811,8 @@ function renderAuth(){
         <div class="auth-features">
           <div class="auth-feature"><i class="fa-solid fa-clock"></i> Timer real-time setelah motor diambil</div>
           <div class="auth-feature"><i class="fa-solid fa-comments"></i> Chat langsung + kirim foto bukti</div>
-          <div class="auth-feature"><i class="fa-solid fa-star"></i> Rating & review</div>
-          <div class="auth-feature"><i class="fa-solid fa-shield-halved"></i> Pembayaran aman</div>
+          <div class="auth-feature"><i class="fa-solid fa-star"></i> Rating & review terverifikasi</div>
+          <div class="auth-feature"><i class="fa-solid fa-shield-halved"></i> Pembayaran aman & escrow</div>
         </div>
       </div>
       <div class="auth-right">
@@ -2096,6 +2096,7 @@ function openMotorDetail(motorId){
         ${!rented?`
           <div class="section-title">Pilih Durasi</div>
           <div class="form-group"><label for="durationUnit">Satuan durasi</label><select id="durationUnit"><option value="hour">Jam</option><option value="day">Hari</option></select></div>
+          <div class="form-group"><label for="durationValue">Mau berapa <span id="durationUnitText">jam</span>?</label><select id="durationValue"></select></div>
           <div class="duration-picker" id="durationPicker"></div>
           <div class="form-group"><label for="scheduledDeliveryAt">Jadwal motor diantar</label><input type="datetime-local" id="scheduledDeliveryAt" min="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}" value="${deliveryDefaultValue}" required><small style="color:var(--muted)">Pilih waktu pengantaran yang disepakati dengan seller.</small></div>
           <div class="section-title">Metode Pembayaran</div>
@@ -2163,12 +2164,19 @@ function openMotorDetail(motorId){
   
   const renderDurationOptions=()=>{
     const values=selectedUnit==='day'?[1,2,3,5,7,14]:[1,2,3,5,8,24];
-    overlay.querySelector('#durationPicker').innerHTML=values.map((n,i)=>`<button type="button" class="duration-opt ${i===0?'active':''}" data-duration-value="${n}">${n} ${selectedUnit==='day'?'hari':'jam'}</button>`).join('');
+    const count=selectedUnit==='day'?30:24,unitLabel=selectedUnit==='day'?'hari':'jam';
+    const valueSelect=overlay.querySelector('#durationValue');
+    valueSelect.innerHTML=Array.from({length:count},(_,i)=>i+1).map(n=>`<option value="${n}">${n} ${unitLabel}</option>`).join('');
+    valueSelect.value=String(selectedDuration);
+    overlay.querySelector('#durationUnitText').textContent=unitLabel;
+    overlay.querySelector('#durationPicker').innerHTML=values.map((n,i)=>`<button type="button" class="duration-opt ${n===selectedDuration?'active':''}" data-duration-value="${n}">${n} ${unitLabel}</button>`).join('');
     overlay.querySelectorAll('.duration-opt').forEach(opt=>opt.onclick=()=>{
       selectedDuration=Number(opt.dataset.durationValue);
+      valueSelect.value=String(selectedDuration);
       overlay.querySelectorAll('.duration-opt').forEach(o=>o.classList.toggle('active',o===opt));
       updateSummary();
     });
+    valueSelect.onchange=()=>{selectedDuration=Number(valueSelect.value)||1;overlay.querySelectorAll('.duration-opt').forEach(o=>o.classList.toggle('active',Number(o.dataset.durationValue)===selectedDuration));updateSummary();};
   };
   renderDurationOptions();
   overlay.querySelector('#durationUnit').onchange=e=>{selectedUnit=e.target.value;selectedDuration=1;renderDurationOptions();updateSummary();};
