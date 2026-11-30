@@ -677,6 +677,7 @@ function loadState(){
 
 function uid(p='id'){ return p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7); }
 function rupiah(n){ return 'Rp'+Math.round(n).toLocaleString('id-ID'); }
+function rentalDurationLabel(r){return r?.durationUnit&&r?.durationValue?`${r.durationValue} ${r.durationUnit==='day'?'hari':'jam'}`:`${r?.durationHours||0} jam`;}
 function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function formatTime(ms){
   if(ms<0)ms=0;
@@ -1110,7 +1111,7 @@ function renderActiveRentalBanner(r){
       <div class="active-rental pending">
         <div class="active-rental-info">
           <h3><i class="fa-solid fa-hourglass-half" style="color:#fcd34d;margin-right:8px"></i>Lunas (Escrow) — Menunggu Pengambilan</h3>
-          <p>${esc(motor.name)} · ${formatDate(r.createdAt)} · ${r.durationHours} jam</p>
+          <p>${esc(motor.name)} · ${formatDate(r.createdAt)} · ${rentalDurationLabel(r)}</p>
           ${r.scheduledDeliveryAt?`<p style="margin-top:4px"><i class="fa-solid fa-truck"></i> Dijadwalkan diantar ${formatDate(r.scheduledDeliveryAt)}</p>`:''}
           <p style="margin-top:4px"><i class="fa-solid fa-location-dot"></i> ${esc(motor.location)} — ${esc(motor.locationDetail)}</p>
         </div>
@@ -1130,7 +1131,7 @@ function renderActiveRentalBanner(r){
     <div class="active-rental">
       <div class="active-rental-info">
         <h3><i class="fa-solid fa-circle" style="color:${overdue?'#fca5a5':'#4ade80'};font-size:10px;margin-right:8px"></i>${esc(motor.name)} sedang digunakan</h3>
-        <p>Mulai: ${formatDate(r.startTime)} · ${r.durationHours} jam · Seller: ${esc(seller?.name||'-')}</p>
+        <p>Mulai: ${formatDate(r.startTime)} · ${rentalDurationLabel(r)} · Seller: ${esc(seller?.name||'-')}</p>
       </div>
       <div class="timer-display ${overdue?'overdue':''}" data-timer data-start="${r.startTime}" data-duration="${r.durationHours}">
         <div class="label">${overdue?'Terlambat':'Sisa Waktu'}</div>
@@ -1173,7 +1174,7 @@ function renderBuyerHistory(){
             <div class="history-info">
               <h4>${esc(motor?motor.name:'Motor')}</h4>
               <p>${esc(seller?seller.name:'-')} · ${formatDate(r.createdAt)}</p>
-              <p>${r.durationHours} jam · QRIS ${r.scheduledDeliveryAt?`· Diantar ${formatDate(r.scheduledDeliveryAt)}`:''}</p>
+              <p>${rentalDurationLabel(r)} · QRIS ${r.scheduledDeliveryAt?`· Diantar ${formatDate(r.scheduledDeliveryAt)}`:''}</p>
             </div>
             <div class="history-meta">
               <div class="price">${rupiah(r.totalPrice)}</div>
@@ -1357,7 +1358,7 @@ function renderSellerDashboard(){
           <div class="active-rental pending" style="margin-bottom:12px">
             <div class="active-rental-info">
               <h3>${esc(motor?.name||'Motor')} — ${esc(buyer?.name||'Buyer')}</h3>
-              <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${r.durationHours} jam</p>
+              <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${rentalDurationLabel(r)}</p>
               <p style="margin-top:4px">Dana di Escrow: <strong>${rupiah(r.totalPrice)}</strong></p>
             </div>
             <div class="active-rental-actions">
@@ -1380,7 +1381,7 @@ function renderSellerDashboard(){
           <div class="active-rental" style="margin-bottom:12px">
             <div class="active-rental-info">
               <h3>${esc(motor?.name||'Motor')} — ${esc(buyer?.name||'Buyer')}</h3>
-              <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${r.durationHours} jam</p>
+              <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${rentalDurationLabel(r)}</p>
             </div>
             <div class="timer-display ${overdue?'overdue':''}" data-timer data-start="${r.startTime}" data-duration="${r.durationHours}">
               <div class="label">${overdue?'Terlambat':'Sisa Waktu'}</div>
@@ -1460,7 +1461,7 @@ function renderSellerRentals(){
           <div class="active-rental pending" style="margin-bottom:12px">
             <div class="active-rental-info">
               <h3>${esc(motor?.name||'Motor')} — ${esc(buyer?.name||'Buyer')}</h3>
-              <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${r.durationHours} jam</p>
+              <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${rentalDurationLabel(r)}</p>
               ${r.scheduledDeliveryAt?`<p style="margin-top:4px"><i class="fa-solid fa-truck"></i> Jadwal diantar: <strong>${formatDate(r.scheduledDeliveryAt)}</strong></p>`:''}
               <p style="margin-top:4px">Escrow: ${rupiah(r.totalPrice)}</p>
             </div>
@@ -1478,7 +1479,7 @@ function renderSellerRentals(){
         <div class="active-rental" style="margin-bottom:12px">
           <div class="active-rental-info">
             <h3>${esc(motor?.name||'Motor')} — ${esc(buyer?.name||'Buyer')}</h3>
-            <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${r.durationHours} jam</p>
+            <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${rentalDurationLabel(r)}</p>
           </div>
           <div class="timer-display ${overdue?'overdue':''}" data-timer data-start="${r.startTime}" data-duration="${r.durationHours}">
             <div class="label">${overdue?'Terlambat':'Sisa Waktu'}</div>
@@ -1586,7 +1587,7 @@ function renderSellerHistory(){
             <div class="history-info">
               <h4>${esc(motor?.name||'Motor')}</h4>
               <p>${esc(buyer?.name||'-')} · ${formatDate(r.completedAt||r.createdAt)}</p>
-              <p>${r.durationHours} jam · QRIS (Lunas)</p>
+              <p>${rentalDurationLabel(r)} · QRIS (Lunas)</p>
               ${review?`<p style="color:#f59e0b;margin-top:4px">⭐ ${review.rating}/5 — "${esc(review.comment.slice(0,50))}${review.comment.length>50?'...':''}"</p>`:''}
             </div>
             <div class="history-meta">
@@ -2061,7 +2062,7 @@ function openMotorDetail(motorId){
   const rented=isMotorRented(m.id);
   const stats=getMotorRating(m.id);
   const reviews=state.reviews.filter(rv=>rv.motorId===m.id).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
-  let selectedDuration=1;
+  let selectedDuration=1,selectedUnit='hour';
   const deliveryDefault=new Date(Date.now()+60*60*1000);
   deliveryDefault.setMinutes(Math.ceil(deliveryDefault.getMinutes()/5)*5,0,0);
   const deliveryDefaultValue=new Date(deliveryDefault.getTime()-deliveryDefault.getTimezoneOffset()*60000).toISOString().slice(0,16);
@@ -2094,9 +2095,8 @@ function openMotorDetail(motorId){
         </div>
         ${!rented?`
           <div class="section-title">Pilih Durasi</div>
-          <div class="duration-picker" id="durationPicker">
-            ${[1,2,3,5,8,24].map(h=>`<button class="duration-opt ${h===1?'active':''}" data-hours="${h}">${h} jam</button>`).join('')}
-          </div>
+          <div class="form-group"><label for="durationUnit">Satuan durasi</label><select id="durationUnit"><option value="hour">Jam</option><option value="day">Hari</option></select></div>
+          <div class="form-group"><label for="durationValue">Lama sewa</label><select id="durationValue">${Array.from({length:23},(_,i)=>i+1).map(n=>`<option value="${n}">${n} jam</option>`).join('')}</select></div>
           <div class="form-group"><label for="scheduledDeliveryAt">Jadwal motor diantar</label><input type="datetime-local" id="scheduledDeliveryAt" min="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}" value="${deliveryDefaultValue}" required><small style="color:var(--muted)">Pilih waktu pengantaran yang disepakati dengan seller.</small></div>
           <div class="section-title">Metode Pembayaran</div>
           <div class="payment-list">
@@ -2109,7 +2109,7 @@ function openMotorDetail(motorId){
             </div>
           </div>
           <div class="price-summary">
-            <div class="price-row"><span>Harga per jam</span><span id="sumPrice">${rupiah(m.pricePerHour)}</span></div>
+            <div class="price-row"><span id="priceUnitLabel">Harga per jam</span><span id="sumPrice">${rupiah(m.pricePerHour)}</span></div>
             <div class="price-row"><span>Durasi</span><span id="sumDuration">1 jam</span></div>
             <div class="price-row total"><span>Total Dibayar</span><span id="sumTotal">${rupiah(m.pricePerHour)}</span></div>
           </div>
@@ -2149,31 +2149,36 @@ function openMotorDetail(motorId){
   document.body.appendChild(overlay);
   
   const updateSummary=()=>{
-    const total=selectedDuration*m.pricePerHour;
-    document.getElementById('sumPrice').textContent=rupiah(m.pricePerHour);
-    document.getElementById('sumDuration').textContent=selectedDuration+' jam';
+    const rate=selectedUnit==='day'?Number(m.pricePerDay)||0:Number(m.pricePerHour)||0;
+    const unitLabel=selectedUnit==='day'?'hari':'jam';
+    const total=selectedDuration*rate;
+    document.getElementById('priceUnitLabel').textContent=`Harga per ${unitLabel}`;
+    document.getElementById('sumPrice').textContent=rupiah(rate);
+    document.getElementById('sumDuration').textContent=selectedDuration+' '+unitLabel;
     document.getElementById('sumTotal').textContent=rupiah(total);
   };
   
   overlay.querySelectorAll('.modal-close, .modal-close-btn').forEach(b=>b.onclick=()=>overlay.remove());
   overlay.onclick=(e)=>{if(e.target===overlay)overlay.remove();};
   
-  overlay.querySelectorAll('.duration-opt').forEach(opt=>{
-    opt.onclick=()=>{
-      overlay.querySelectorAll('.duration-opt').forEach(o=>o.classList.remove('active'));
-      opt.classList.add('active');selectedDuration=parseInt(opt.dataset.hours);updateSummary();
-    };
-  });
+  overlay.querySelector('#durationUnit').onchange=e=>{
+    selectedUnit=e.target.value;selectedDuration=1;
+    const count=selectedUnit==='day'?30:23;
+    overlay.querySelector('#durationValue').innerHTML=Array.from({length:count},(_,i)=>i+1).map(n=>`<option value="${n}">${n} ${selectedUnit==='day'?'hari':'jam'}</option>`).join('');
+    updateSummary();
+  };
+  overlay.querySelector('#durationValue').onchange=e=>{selectedDuration=Math.max(1,Number(e.target.value)||1);updateSummary();};
   
   const bookBtn=document.getElementById('bookBtn');
   if(bookBtn){
     bookBtn.onclick=()=>{
       const deliveryInput=document.getElementById('scheduledDeliveryAt');
       if(!deliveryInput?.value||new Date(deliveryInput.value).getTime()<=Date.now()){toast('Pilih jadwal pengantaran di waktu mendatang.','error');return;}
-      const total=selectedDuration*m.pricePerHour;
+      const rate=selectedUnit==='day'?Number(m.pricePerDay)||0:Number(m.pricePerHour)||0;
+      const total=selectedDuration*rate;
       const rental={
         id:uid('r'),motorId:m.id,buyerId:state.currentUser.id,sellerId:m.sellerId,
-        startTime:null,durationHours:selectedDuration,scheduledDeliveryAt:new Date(deliveryInput.value).toISOString(),paymentMethod:'QRIS',
+        startTime:null,durationHours:selectedDuration*(selectedUnit==='day'?24:1),durationUnit:selectedUnit,durationValue:selectedDuration,scheduledDeliveryAt:new Date(deliveryInput.value).toISOString(),paymentMethod:'QRIS',
         totalPrice:total,status:'pending_payment',createdAt:new Date().toISOString(),
         paymentStatus:'unpaid'
       };
@@ -3484,7 +3489,7 @@ function renderAdminRentals(){
           <div class="history-info">
             <h4>${esc(m?m.name:'Motor')} <span class="chip ${rs[1]}">${rs[0]}</span></h4>
             <p>Penyewa: ${esc(sellerName(r.buyerId))} · Penyedia: ${esc(sellerName(r.sellerId))}</p>
-            <p>${formatDate(r.createdAt)} · ${r.durationHours} jam</p>
+            <p>${formatDate(r.createdAt)} · ${rentalDurationLabel(r)}</p>
           </div>
           <div class="history-meta">
             <div class="price">${rupiah(r.totalPrice)}</div>
@@ -3509,7 +3514,7 @@ function openAdminRentalDetail(id){
       <div class="kv"><span>Motor</span><span>${esc(m?m.brand+' '+m.name:'-')}</span></div>
       <div class="kv"><span>Penyewa</span><span>${esc(sellerName(r.buyerId))}</span></div>
       <div class="kv"><span>Penyedia</span><span>${esc(sellerName(r.sellerId))}</span></div>
-      <div class="kv"><span>Durasi</span><span>${r.durationHours} jam</span></div>
+      <div class="kv"><span>Durasi</span><span>${rentalDurationLabel(r)}</span></div>
       <div class="kv"><span>Total</span><span>${rupiah(r.totalPrice)}</span></div>
       <div class="kv"><span>Dibuat</span><span>${formatDate(r.createdAt)}</span></div>
       ${r.startTime?`<div class="kv"><span>Mulai</span><span>${formatDate(r.startTime)}</span></div>`:''}
