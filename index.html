@@ -1140,7 +1140,6 @@ function renderActiveRentalBanner(r){
       </div>
       <div class="active-rental-actions">
         <button class="btn btn-secondary btn-sm" data-open-chat="${r.id}"><i class="fa-solid fa-comments"></i> Chat</button>
-        <button class="btn btn-success btn-sm" data-return="${r.id}"><i class="fa-solid fa-flag-checkered"></i> Selesai</button>
       </div>
     </div>
   `;
@@ -1359,6 +1358,7 @@ function renderSellerDashboard(){
             <div class="active-rental-info">
               <h3>${esc(motor?.name||'Motor')} — ${esc(buyer?.name||'Buyer')}</h3>
               <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${rentalDurationLabel(r)}</p>
+              ${r.scheduledDeliveryAt?`<p style="margin-top:4px"><i class="fa-solid fa-clock"></i> Jadwal pengantaran / pengambilan: <strong>${formatDate(r.scheduledDeliveryAt)}</strong></p>`:''}
               <p style="margin-top:4px">Dana di Escrow: <strong>${rupiah(r.totalPrice)}</strong></p>
             </div>
             <div class="active-rental-actions">
@@ -1462,7 +1462,7 @@ function renderSellerRentals(){
             <div class="active-rental-info">
               <h3>${esc(motor?.name||'Motor')} — ${esc(buyer?.name||'Buyer')}</h3>
               <p><i class="fa-solid fa-phone"></i> ${esc(buyer?.phone||'-')} · ${rentalDurationLabel(r)}</p>
-              ${r.scheduledDeliveryAt?`<p style="margin-top:4px"><i class="fa-solid fa-truck"></i> Jadwal diantar: <strong>${formatDate(r.scheduledDeliveryAt)}</strong></p>`:''}
+              ${r.scheduledDeliveryAt?`<p style="margin-top:4px"><i class="fa-solid fa-clock"></i> Jadwal pengantaran / pengambilan: <strong>${formatDate(r.scheduledDeliveryAt)}</strong></p>`:''}
               <p style="margin-top:4px">Escrow: ${rupiah(r.totalPrice)}</p>
             </div>
             <div class="active-rental-actions">
